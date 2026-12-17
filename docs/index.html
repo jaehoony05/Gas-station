@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>은평롯데몰 최저가 주유소 주간 리포트</title>
+<style>
+:root{--ink:#0F172A;--muted:#64748B;--line:#E2E8F0;--bg:#F1F5F9;--card:#fff;--navy:#0B2545;--navy2:#13315C;
+--green:#059669;--green-soft:#D1FAE5;--red:#DC2626;--red-soft:#FEE2E2;--blue:#2563EB;--blue-soft:#DBEAFE;--amber:#B45309;--amber-soft:#FEF3C7;
+--r:18px;--shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);--max:1240px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+.mob{display:none}
+@media (pointer:coarse){.desk{display:none}.mob{display:inline}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+a{color:inherit}
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 60%,#1D4E89 100%);color:#fff;padding:clamp(28px,5vw,56px) 0 clamp(70px,9vw,110px)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.hero h1{margin:0 0 8px;font-size:clamp(24px,4vw,38px);letter-spacing:-.02em;line-height:1.25}
+.hero p{margin:0;color:#BFD0E8}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{display:inline-block;font-size:13px;padding:2px 12px;border-radius:999px;background:rgba(255,255,255,.14);color:#E6EEF9}
+.pill.ok{background:#047857;color:#fff}.pill.err{background:#B91C1C;color:#fff}.pill.warn{background:#B45309;color:#fff}
+main{margin-top:-64px;display:grid;gap:clamp(20px,3vw,32px);padding-bottom:48px}
+.sec-h{margin:0 0 12px;font-size:clamp(18px,2.2vw,22px);letter-spacing:-.01em}
+.sec-d{margin:-6px 0 14px;color:var(--muted);font-size:14px}
+.card,.kpi,.track{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:clamp(16px,2vw,24px);min-width:0}
+.card h3,.track h3{margin:0 0 12px;font-size:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.kpi{border-top:5px solid var(--green)}
+.kpi:nth-child(2){border-top-color:var(--blue)}
+.kpi-tag{font-size:14px;color:var(--muted);font-weight:600}
+.kpi-price{font-size:clamp(40px,6vw,60px);font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:4px 0}
+.kpi-price small{font-size:16px;font-weight:600;color:var(--muted);margin-left:6px}
+.kpi-price.na{color:var(--muted)}
+.kpi-name{font-size:18px;font-weight:700}
+.kpi-sub{font-size:13px;color:var(--muted)}
+.kpi-list{margin:12px 0 0;padding:12px 0 0;list-style:none;border-top:1px solid var(--line);font-size:14px;display:grid;gap:6px}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:1px 10px;border-radius:999px;white-space:nowrap}
+.chip.up{background:var(--red-soft);color:var(--red)}
+.chip.down{background:var(--blue-soft);color:var(--blue)}
+.chip.flat{background:#E5E7EB;color:#374151}
+.chip.na{background:#F1F5F9;color:var(--muted);font-weight:500}
+.track h3{font-size:16px}
+.t-item{padding:12px 0;border-top:1px solid var(--line)}
+.t-item:first-of-type{border-top:0;padding-top:0}
+.t-name{font-weight:700;margin-bottom:4px}
+.t-line{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:6px;font-size:15px}
+.t-now{font-weight:700}.arrow{color:var(--muted)}
+.t-sub,.t-more{font-size:13px;color:var(--muted);margin:4px 0 0}
+.track.empty{background:linear-gradient(180deg,#fff,#F8FAFC);border:1px dashed #CBD5E1;box-shadow:none}
+.empty-t{font-weight:700;margin:0 0 6px}.track.empty p{margin:0 0 6px;font-size:14px;color:#334155}
+.table-wrap{overflow-x:auto}
+.rt{width:100%;border-collapse:collapse;font-size:14px}
+.rt th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+.rt td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rt .num{text-align:right;white-space:nowrap}.rt td:first-child{white-space:nowrap}.rt tbody tr:hover{background:#F8FAFC}
+.rt .sub{display:block;font-size:12px;color:var(--muted)}.rt .more{font-size:12px;color:var(--muted)}
+#fuel-table tbody tr{cursor:pointer}
+.rk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px}
+.rk.first{background:var(--green)}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.map-wrap{position:relative;border-radius:14px;overflow:hidden;background:#E2E8F0}
+#map{width:100%;height:clamp(340px,48vw,560px)}
+.map-status{position:absolute;inset:auto 0 50% 0;text-align:center;font-size:13px;color:var(--muted);pointer-events:none;padding:0 16px}
+.map-status.err{color:var(--red)}
+.pin{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font:700 13px/1 inherit;cursor:pointer}
+.pin.first{background:var(--green);width:36px;height:36px;font-size:16px}
+.pin.ref{width:14px;height:14px;background:#94A3B8}
+.maplibregl-popup-content{font:13px/1.5 inherit;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.errs{margin:0 0 16px;padding:10px 16px 10px 32px;background:var(--red-soft);color:var(--red);border-radius:12px;font-size:14px}
+footer{background:var(--navy);color:#9FB3CF;font-size:13px;padding:24px 0 calc(24px + env(safe-area-inset-bottom,0px))}
+footer b{color:#fff}
+@media (max-width:980px){.split{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){.kpis,.two{grid-template-columns:minmax(0,1fr)}
+ #map{height:clamp(300px,78vw,440px)}.legend{font-size:12px}.sec-d{font-size:13px}.rk{width:28px;height:28px}
+ .rt thead{display:none}.rt,.rt tbody,.rt tr,.rt td{display:block}
+ .rt tr{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px 8px}
+ .rt td{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;border-bottom:0;padding:5px 4px}
+ .rt td::before{content:attr(data-label);font-size:12px;color:var(--muted)}
+ .rt .num{text-align:left}}
+@media print{.map-wrap{display:none}}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <h1>은평롯데몰 최저가 주유소 주간 리포트</h1>
+  <p>서울 은평구 진관동 · 은평롯데몰 주변 · 반경 5km · 이번 주 최저가와, 지난주 최저가였던 업체의 가격 변화</p>
+  <div class="pills"><span class="pill ok">수신 완료</span><span class="pill">받은 시각 2026-12-18 08:46 (KST)</span><span class="pill">조회 주유소 20곳</span></div>
+</div></header>
+<main class="wrap">
+  
+  <section aria-labelledby="h-kpi"><h2 class="sec-h" id="h-kpi">이번 주 최저가 주유소</h2><div class="kpis"><article class="kpi"><div class="kpi-tag">휘발유 이번 주 최저가</div><div class="kpi-price">1,753<small>원/L</small></div><div class="kpi-name">(주)원흥 원흥동지점</div><div class="kpi-sub">은평롯데몰에서 4.4km</div><ul class="kpi-list"><li>반경 5km 평균 1,808원보다 <b>55원</b> 저렴</li><li>지난주 기록이 없어 최저가 변화는 다음 주부터 표시됩니다</li></ul></article><article class="kpi"><div class="kpi-tag">경유 이번 주 최저가</div><div class="kpi-price">1,733<small>원/L</small></div><div class="kpi-name">(주)원흥 원흥동지점</div><div class="kpi-sub">은평롯데몰에서 4.4km</div><ul class="kpi-list"><li>반경 5km 평균 1,801원보다 <b>68원</b> 저렴</li><li>지난주 기록이 없어 최저가 변화는 다음 주부터 표시됩니다</li></ul></article></div></section><section aria-labelledby="h-track"><h2 class="sec-h" id="h-track">최저가였던 업체, 가격을 올렸을까?</h2><p class="sec-d">지난 조회 때 최저가였던 업체의 이번 가격을 같은 업체끼리 비교합니다.</p><div class="two"><article class="track empty"><h3>휘발유</h3><p class="empty-t">지난주 기록이 아직 없습니다.</p><p>이번 주 최저가 업체는 <b>(주)원흥 원흥동지점</b>(1,753원)입니다. 다음 주에 대시보드를 다시 실행하면 이 업체가 가격을 얼마나 올렸는지 여기에 표시됩니다.</p></article><article class="track empty"><h3>경유</h3><p class="empty-t">지난주 기록이 아직 없습니다.</p><p>이번 주 최저가 업체는 <b>(주)원흥 원흥동지점</b>(1,733원)입니다. 다음 주에 대시보드를 다시 실행하면 이 업체가 가격을 얼마나 올렸는지 여기에 표시됩니다.</p></article></div></section><section aria-labelledby="h-hist"><h2 class="sec-h" id="h-hist">주차별 최저가 업체 기록</h2><p class="sec-d">매주 마지막 조회에서 가장 쌌던 업체와, 그 업체의 다음 조회 가격입니다(최근 5주).</p><div class="two"><article class="card"><h3>휘발유 · 주차별 최저가 업체와 다음 조회 때 가격</h3><div class="table-wrap"><table class="rt"><thead><tr><th>주차</th><th>최저가 업체</th><th class="num">최저가</th><th class="num">다음 조회 가격</th><th class="num">변동</th></tr></thead><tbody><tr><td data-label="주차">51주차<span class="sub">12-14~</span></td><td data-label="최저가 업체">(주)원흥 원흥동지점</td><td data-label="최저가" class="num">1,753원</td><td data-label="다음 조회 가격" class="num">다음 조회 대기</td><td data-label="변동" class="num"></td></tr></tbody></table></div></article><article class="card"><h3>경유 · 주차별 최저가 업체와 다음 조회 때 가격</h3><div class="table-wrap"><table class="rt"><thead><tr><th>주차</th><th>최저가 업체</th><th class="num">최저가</th><th class="num">다음 조회 가격</th><th class="num">변동</th></tr></thead><tbody><tr><td data-label="주차">51주차<span class="sub">12-14~</span></td><td data-label="최저가 업체">(주)원흥 원흥동지점</td><td data-label="최저가" class="num">1,733원</td><td data-label="다음 조회 가격" class="num">다음 조회 대기</td><td data-label="변동" class="num"></td></tr></tbody></table></div></article></div></section><section aria-labelledby="h-trend"><h2 class="sec-h" id="h-trend">주별 가격 추이</h2><div class="two"><div data-ztd-chart>{"type": "line", "data": [{"주차": "47주차"}, {"주차": "48주차"}, {"주차": "49주차"}, {"주차": "50주차"}, {"주차": "51주차", "휘발유 최저가": 1753.0, "휘발유 평균": 1807.7}], "encoding": {"x": "주차", "y": ["휘발유 최저가", "휘발유 평균"]}, "options": {"zero": false, "format": "integer", "unit": "원", "locale": "ko-KR", "showLabels": true}, "card": {"title": "휘발유 주별 가격 추이", "subtitle": "최근 5주(금주 포함) · 반경 5km 전체 · 원/L · 축은 0부터가 아님", "source": "한국석유공사 오피넷(이 대시보드가 받아 쌓은 값)", "legend": "auto"}}</div><div data-ztd-chart>{"type": "line", "data": [{"주차": "47주차"}, {"주차": "48주차"}, {"주차": "49주차"}, {"주차": "50주차"}, {"주차": "51주차", "경유 최저가": 1733.0, "경유 평균": 1801.0}], "encoding": {"x": "주차", "y": ["경유 최저가", "경유 평균"]}, "options": {"zero": false, "format": "integer", "unit": "원", "locale": "ko-KR", "showLabels": true}, "card": {"title": "경유 주별 가격 추이", "subtitle": "최근 5주(금주 포함) · 반경 5km 전체 · 원/L · 축은 0부터가 아님", "source": "한국석유공사 오피넷(이 대시보드가 받아 쌓은 값)", "legend": "auto"}}</div></div></section><section aria-labelledby="h-top"><h2 class="sec-h" id="h-top">최저가 TOP 10와 위치</h2><p class="sec-d">휘발유 가격 낮은 순입니다. 행을 누르면 지도에서 해당 주유소로 이동합니다.</p><div class="split"><div class="card"><div class="table-wrap"><table class="rt" id="fuel-table"><thead><tr><th>순위</th><th>주유소</th><th class="num">휘발유</th><th class="num">지난주 대비</th><th class="num">경유</th><th class="num">지난주 대비</th></tr></thead><tbody><tr data-rank="1"><td data-label="순위"><b class="rk first">1</b></td><td data-label="주유소">(주)원흥 원흥동지점</td><td data-label="휘발유" class="num">1,753원</td><td data-label="휘발유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td><td data-label="경유" class="num">1,733원</td><td data-label="경유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td></tr><tr data-rank="2"><td data-label="순위"><b class="rk">2</b></td><td data-label="주유소">㈜삼표에너지 삼송주유소</td><td data-label="휘발유" class="num">1,754원</td><td data-label="휘발유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td><td data-label="경유" class="num">1,794원</td><td data-label="경유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td></tr><tr data-rank="3"><td data-label="순위"><b class="rk">3</b></td><td data-label="주유소">대신석유(주)대자주유소</td><td data-label="휘발유" class="num">1,767원</td><td data-label="휘발유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td><td data-label="경유" class="num">1,747원</td><td data-label="경유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td></tr><tr data-rank="4"><td data-label="순위"><b class="rk">4</b></td><td data-label="주유소">효자로주유소</td><td data-label="휘발유" class="num">1,778원</td><td data-label="휘발유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td><td data-label="경유" class="num">1,768원</td><td data-label="경유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td></tr><tr data-rank="5"><td data-label="순위"><b class="rk">5</b></td><td data-label="주유소">원흥신도시주유소 ㈜지앤비에스에코</td><td data-label="휘발유" class="num">1,784원</td><td data-label="휘발유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td><td data-label="경유" class="num">1,774원</td><td data-label="경유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td></tr><tr data-rank="6"><td data-label="순위"><b class="rk">6</b></td><td data-label="주유소">㈜중흥에너지 한양주유소</td><td data-label="휘발유" class="num">1,793원</td><td data-label="휘발유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td><td data-label="경유" class="num">1,783원</td><td data-label="경유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td></tr><tr data-rank="7"><td data-label="순위"><b class="rk">7</b></td><td data-label="주유소">(주)디오티디 은평유니콘주유소</td><td data-label="휘발유" class="num">1,794원</td><td data-label="휘발유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td><td data-label="경유" class="num">1,784원</td><td data-label="경유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td></tr><tr data-rank="8"><td data-label="순위"><b class="rk">8</b></td><td data-label="주유소">삼송뉴시티주유소</td><td data-label="휘발유" class="num">1,794원</td><td data-label="휘발유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td><td data-label="경유" class="num">1,784원</td><td data-label="경유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td></tr><tr data-rank="9"><td data-label="순위"><b class="rk">9</b></td><td data-label="주유소">(주)창릉주유소</td><td data-label="휘발유" class="num">1,794원</td><td data-label="휘발유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td><td data-label="경유" class="num">1,794원</td><td data-label="경유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td></tr><tr data-rank="10"><td data-label="순위"><b class="rk">10</b></td><td data-label="주유소">(주)라인에너지 고양</td><td data-label="휘발유" class="num">1,795원</td><td data-label="휘발유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td><td data-label="경유" class="num">1,785원</td><td data-label="경유 지난주 대비" class="num"><span class="chip na">기록 없음</span></td></tr></tbody></table></div></div><div class="card" id="mapbox"><div class="map-wrap"><div id="map" role="img" aria-label="은평롯데몰 주변 주유소 위치 지도"></div><div class="map-status" id="map-status">지도를 불러오는 중…</div></div><ul class="legend"><li><i style="background:#059669"></i>1번 · 휘발유 최저가</li><li><i style="background:#0B2545"></i>2~10번</li><li><i style="background:#94A3B8"></i>기준 위치(은평롯데몰)</li></ul><p class="note">지도: © OpenFreeMap, © OpenStreetMap 기여자 · <span class="desk">왼쪽 드래그 이동, 오른쪽 드래그 회전·기울기, 휠 확대</span><span class="mob">두 손가락으로 이동·확대·회전</span></p></div></div></section>
+</main>
+<footer><div class="wrap"><b>출처</b> 한국석유공사 오피넷 Open API(우리 동네 주유소 찾기) · 조회 시점의 최신 데이터 · 받은 시각 2026-12-18 08:46 (KST)<br>
+받지 못한 값은 미확인으로 표시하며 추정하지 않습니다. 과거 가격은 이 대시보드를 실행해 받아 쌓은 값만 사용합니다. 최저가·평균은 반경 내 전체 주유소 기준입니다.</div></footer>
+<script type="application/json" id="fuel-data">[{"rank": 1, "name": "(주)원흥 원흥동지점", "lat": 37.635797, "lon": 126.869653, "gas": 1753.0, "diesel": 1733.0}, {"rank": 2, "name": "㈜삼표에너지 삼송주유소", "lat": 37.655463, "lon": 126.888417, "gas": 1754.0, "diesel": 1794.0}, {"rank": 3, "name": "대신석유(주)대자주유소", "lat": 37.673857, "lon": 126.891517, "gas": 1767.0, "diesel": 1747.0}, {"rank": 4, "name": "효자로주유소", "lat": 37.653195, "lon": 126.924188, "gas": 1778.0, "diesel": 1768.0}, {"rank": 5, "name": "원흥신도시주유소 ㈜지앤비에스에코", "lat": 37.630096, "lon": 126.877763, "gas": 1784.0, "diesel": 1774.0}, {"rank": 6, "name": "㈜중흥에너지 한양주유소", "lat": 37.63897, "lon": 126.876232, "gas": 1793.0, "diesel": 1783.0}, {"rank": 7, "name": "(주)디오티디 은평유니콘주유소", "lat": 37.63966, "lon": 126.916451, "gas": 1794.0, "diesel": 1784.0}, {"rank": 8, "name": "삼송뉴시티주유소", "lat": 37.641438, "lon": 126.901222, "gas": 1794.0, "diesel": 1784.0}, {"rank": 9, "name": "(주)창릉주유소", "lat": 37.63927, "lon": 126.894821, "gas": 1794.0, "diesel": 1794.0}, {"rank": 10, "name": "(주)라인에너지 고양", "lat": 37.640188, "lon": 126.897635, "gas": 1795.0, "diesel": 1785.0}]</script>
+<script>
+(function(){
+  var CENTER=[126.9190,37.6369],PITCH=window.matchMedia("(max-width:720px)").matches?30:55,status=document.getElementById("map-status");
+  function fail(m){status.textContent=m;status.className="map-status err"}
+  if(!window.maplibregl){fail("지도 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");return}
+  setTimeout(function(){if(status.style.display!=="none"&&!status.classList.contains("err"))fail("지도를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.")},15000);
+  var map=new maplibregl.Map({container:"map",style:"https://tiles.openfreemap.org/styles/liberty",center:CENTER,zoom:13,pitch:PITCH,bearing:-20,maxPitch:75,cooperativeGestures:true,locale:{"CooperativeGesturesHandler.MobileHelpText":"두 손가락으로 지도를 움직이세요","CooperativeGesturesHandler.WindowsHelpText":"Ctrl + 스크롤로 지도를 확대하세요","CooperativeGesturesHandler.MacHelpText":"⌘ + 스크롤로 지도를 확대하세요"}});
+  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-right");
+  map.on("error",function(e){if(!map.loaded())fail("지도를 불러오지 못했습니다: "+((e&&e.error&&e.error.message)||"네트워크 오류"))});
+  map.on("load",function(){
+    status.style.display="none";
+    map.getStyle().layers.filter(function(l){return l.type==="fill-extrusion"}).forEach(function(l){map.removeLayer(l.id)});
+    map.addLayer({id:"bld-3d",type:"fill-extrusion",source:"openmaptiles","source-layer":"building",minzoom:14,
+      paint:{"fill-extrusion-height":["coalesce",["get","render_height"],6],"fill-extrusion-base":["coalesce",["get","render_min_height"],0],"fill-extrusion-opacity":.9,
+      "fill-extrusion-color":["interpolate",["linear"],["coalesce",["get","render_height"],6],0,"#D5DBE3",30,"#AEB9C9",60,"#8FA4BE",120,"#5C7799"]}});
+    var ref=document.createElement("div");ref.className="pin ref";ref.setAttribute("aria-label","기준 위치 은평롯데몰");
+    new maplibregl.Marker({element:ref}).setLngLat(CENTER).setPopup(new maplibregl.Popup({offset:10}).setText("기준 위치: 은평롯데몰")).addTo(map);
+    try{
+      var fuel=JSON.parse(document.getElementById("fuel-data").textContent||"[]"),pins={};
+      var won=function(v){return v==null?"미확인":v.toLocaleString("ko-KR")+"원"};
+      fuel.forEach(function(f){
+        var el=document.createElement("div");el.className="pin"+(f.rank===1?" first":"");el.textContent=f.rank;el.setAttribute("aria-label",f.rank+"위 "+f.name);
+        var d=document.createElement("div"),b=document.createElement("b");b.textContent=f.rank+". "+f.name;
+        d.append(b,document.createElement("br"),"휘발유 "+won(f.gas),document.createElement("br"),"경유 "+won(f.diesel));
+        pins[f.rank]=new maplibregl.Marker({element:el}).setLngLat([f.lon,f.lat]).setPopup(new maplibregl.Popup({offset:20}).setDOMContent(d)).addTo(map);
+      });
+      document.querySelectorAll("#fuel-table tbody tr[data-rank]").forEach(function(tr){tr.addEventListener("click",function(){
+        var m=pins[tr.dataset.rank];if(!m)return;
+        document.getElementById("mapbox").scrollIntoView({behavior:"smooth",block:"center"});
+        map.flyTo({center:m.getLngLat(),zoom:16});Object.values(pins).forEach(function(x){x.getPopup().remove()});m.togglePopup()})});
+      if(fuel.length){var bb=new maplibregl.LngLatBounds(CENTER,CENTER);fuel.forEach(function(f){bb.extend([f.lon,f.lat])});
+        map.fitBounds(bb,{padding:40,pitch:PITCH,bearing:-20,duration:0,maxZoom:15})}
+    }catch(e){}
+  });
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/gh/stanlee7/ztd-charts-html@main/dist/ztd-charts-html.js"></script>
+</body>
+</html>
