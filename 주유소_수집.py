@@ -492,7 +492,8 @@ JS = """
 
 # ───────────────────────── 갱신 버튼 (GitHub Actions 실행 요청) ─────────────────────────
 REFRESH_CSS = """
-.rf{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.rfbar{position:sticky;top:0;z-index:100;background:var(--navy);padding:8px 0;padding-top:calc(8px + env(safe-area-inset-top,0px));box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.rf{margin-top:0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .rf-btn,.rf-tok button{font:inherit;font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px;border:0;background:#fff;color:var(--navy);cursor:pointer}
 .rf-btn:disabled{opacity:.6;cursor:default}
 .rf-msg{font-size:13px;color:#E6EEF9}.rf-msg a{color:#fff}
@@ -500,7 +501,7 @@ REFRESH_CSS = """
 .rf-tok p{margin:0 0 8px}.rf-tok a{color:#fff}
 .rf-tok input{width:100%;font:inherit;font-size:16px;padding:8px 12px;border-radius:10px;border:0;margin-bottom:8px;color:var(--ink)}
 .rf-clear{font-size:12px;color:#BFD0E8}
-@media print{.rf{display:none}}
+@media print{.rfbar{display:none}}
 """
 
 REFRESH_HTML = """<div class="rf"><button type="button" id="rf-btn" class="rf-btn">↻ 지금 갱신</button><span id="rf-msg" class="rf-msg" role="status"></span>
@@ -629,11 +630,11 @@ def build_page(now, stations, errs, ok, hist):
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 </head>
 <body>
+<div class="rfbar"><div class="wrap">{REFRESH_HTML}</div></div>
 <header class="hero"><div class="wrap">
   <h1>은평롯데몰 최저가 주유소 주간 리포트</h1>
   <p>{esc(PLACE)} · 반경 {RADIUS/1000:g}km · 이번 주 최저가와, 지난주 최저가였던 업체의 가격 변화</p>
   <div class="pills">{pill}<span class="pill">받은 시각 {stamp} (KST)</span><span class="pill">조회 주유소 {n}곳</span></div>
-  {REFRESH_HTML}
 </div></header>
 <main class="wrap">
   {errbox}
