@@ -541,7 +541,7 @@ def build_page(now, stations, errs, ok, hist):
                    '<div class="map-status" id="map-status">지도를 불러오는 중…</div></div>'
                    '<ul class="legend"><li><i style="background:#059669"></i>1번 · 휘발유 최저가</li><li><i style="background:#0B2545"></i>2~10번</li><li><i style="background:#94A3B8"></i>기준 위치(은평롯데몰)</li></ul>'
                    '<p class="note">지도: © OpenFreeMap, © OpenStreetMap 기여자 · <span class="desk">왼쪽 드래그 이동, 오른쪽 드래그 회전·기울기, 휠 확대</span><span class="mob">두 손가락으로 이동·확대·회전</span></p></div></div></section>')
-        body = sec_kpi + sec_track + sec_hist + sec_trend + sec_top
+        body = sec_kpi + sec_top + sec_track + sec_hist + sec_trend
     else:
         body = '<section><div class="card"><p>표시할 가격이 없습니다. 숫자를 만들어 넣지 않았습니다.</p></div></section>'
 
