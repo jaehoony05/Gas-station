@@ -490,6 +490,78 @@ JS = """
 """
 
 
+# ───────────────────────── 갱신 버튼 (GitHub Actions 실행 요청) ─────────────────────────
+REFRESH_CSS = """
+.rf{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.rf-btn,.rf-tok button{font:inherit;font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px;border:0;background:#fff;color:var(--navy);cursor:pointer}
+.rf-btn:disabled{opacity:.6;cursor:default}
+.rf-msg{font-size:13px;color:#E6EEF9}.rf-msg a{color:#fff}
+.rf-tok{flex-basis:100%;background:rgba(255,255,255,.12);border-radius:14px;padding:12px;font-size:13px;color:#E6EEF9}
+.rf-tok p{margin:0 0 8px}.rf-tok a{color:#fff}
+.rf-tok input{width:100%;font:inherit;font-size:16px;padding:8px 12px;border-radius:10px;border:0;margin-bottom:8px;color:var(--ink)}
+.rf-clear{font-size:12px;color:#BFD0E8}
+@media print{.rf{display:none}}
+"""
+
+REFRESH_HTML = """<div class="rf"><button type="button" id="rf-btn" class="rf-btn">↻ 지금 갱신</button><span id="rf-msg" class="rf-msg" role="status"></span>
+  <div id="rf-tok" class="rf-tok" hidden><p>GitHub 토큰을 한 번만 입력하면 이 폰에만 저장돼요. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 만들기</a></p><input id="rf-in" type="password" autocomplete="off" placeholder="github_pat_..."><button type="button" id="rf-save">저장하고 갱신</button></div>
+  <a href="#" id="rf-clear" class="rf-clear" hidden>저장된 토큰 삭제</a></div>"""
+
+REFRESH_JS = r"""
+(function(){
+  var WORKFLOW="update.yml",REF="main",KEY="gh_refresh_token";
+  var btn=document.getElementById("rf-btn"),msg=document.getElementById("rf-msg"),tokBox=document.getElementById("rf-tok"),
+      inp=document.getElementById("rf-in"),save=document.getElementById("rf-save"),clr=document.getElementById("rf-clear");
+  if(!btn)return;
+  var m=location.hostname.match(/^(.+)\.github\.io$/),owner=m&&m[1],repo=location.pathname.split("/")[1];
+  function tok(){try{return localStorage.getItem(KEY)||""}catch(e){return ""}}
+  function setTok(v){try{if(v)localStorage.setItem(KEY,v);else localStorage.removeItem(KEY)}catch(e){}}
+  function say(t,url){msg.textContent=t;if(url){msg.appendChild(document.createTextNode(" "));var a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent="로그 보기";msg.appendChild(a)}}
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function api(path,opt){opt=opt||{};opt.headers={"Accept":"application/vnd.github+json","Authorization":"Bearer "+tok(),"X-GitHub-Api-Version":"2022-11-28"};return fetch("https://api.github.com/repos/"+owner+"/"+repo+path,opt)}
+  function stamp(t){var x=/받은 시각 (\d{4}-\d\d-\d\d \d\d:\d\d)/.exec(t);return x?x[1]:""}
+  function showClr(){clr.hidden=!tok()}
+  async function runs(n){var r=await api("/actions/workflows/"+WORKFLOW+"/runs?event=workflow_dispatch&per_page="+n);if(!r.ok)throw r.status;var j=await r.json();return j.workflow_runs||[]}
+  async function go(){
+    btn.disabled=true;tokBox.hidden=true;
+    try{
+      say("갱신 요청 중…");
+      var before=await runs(1),prev=before[0]?before[0].id:0;
+      var r=await api("/actions/workflows/"+WORKFLOW+"/dispatches",{method:"POST",body:JSON.stringify({ref:REF})});
+      if(r.status!==204)throw r.status;
+      var base=stamp(document.body.textContent),found=null,t0=Date.now();
+      say("실행 대기 중…");
+      while(Date.now()-t0<360000){
+        await sleep(6000);
+        var list=await runs(3),c=list.filter(function(x){return x.id>prev})[0];
+        if(c){found=c;if(c.status==="completed")break;say("가격을 받아오는 중… ("+Math.round((Date.now()-t0)/1000)+"초)")}
+      }
+      if(!found||found.status!=="completed"){say("시간이 오래 걸리고 있어요. 잠시 뒤 새로고침해 보세요.");return}
+      if(found.conclusion!=="success"){say("갱신에 실패했어요. 오피넷 조회나 설정 문제일 수 있어요.",found.html_url);return}
+      say("페이지에 반영 중…");
+      for(var i=0;i<30;i++){
+        await sleep(8000);
+        try{var p=await fetch(location.pathname+"?t="+Date.now(),{cache:"no-store"});var s=stamp(await p.text());
+          if(s&&s!==base){location.replace(location.pathname+"?t="+Date.now());return}}catch(e){}
+      }
+      say("갱신은 끝났어요. 반영이 늦어지고 있으니 잠시 뒤 새로고침해 보세요.");
+    }catch(e){
+      if(e===401){setTok("");showClr();tokBox.hidden=false;say("토큰이 올바르지 않거나 만료됐어요. 다시 입력해 주세요.")}
+      else if(e===403||e===404){say("권한이 없거나 저장소를 찾지 못했어요. 토큰의 저장소·Actions 권한을 확인해 주세요.")}
+      else say("요청에 실패했어요"+(typeof e==="number"?" (코드 "+e+")":"")+". 네트워크를 확인해 주세요.")
+    }finally{btn.disabled=false}
+  }
+  btn.addEventListener("click",function(){
+    if(!owner||!repo){say("GitHub Pages 주소로 열었을 때만 쓸 수 있어요.");return}
+    if(!tok()){tokBox.hidden=false;inp.focus();return}
+    go()});
+  save.addEventListener("click",function(){var v=inp.value.trim();if(!v)return;setTok(v);inp.value="";showClr();go()});
+  clr.addEventListener("click",function(e){e.preventDefault();setTok("");showClr();say("저장된 토큰을 지웠어요.")});
+  showClr();
+})();
+"""
+
+
 def build_page(now, stations, errs, ok, hist):
     stamp = now.strftime("%Y-%m-%d %H:%M")
     cur = make_snap(now, stations) if stations else None
@@ -552,7 +624,7 @@ def build_page(now, stations, errs, ok, hist):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>은평롯데몰 최저가 주유소 주간 리포트</title>
-<style>{CSS}</style>
+<style>{CSS}{REFRESH_CSS}</style>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 </head>
@@ -561,6 +633,7 @@ def build_page(now, stations, errs, ok, hist):
   <h1>은평롯데몰 최저가 주유소 주간 리포트</h1>
   <p>{esc(PLACE)} · 반경 {RADIUS/1000:g}km · 이번 주 최저가와, 지난주 최저가였던 업체의 가격 변화</p>
   <div class="pills">{pill}<span class="pill">받은 시각 {stamp} (KST)</span><span class="pill">조회 주유소 {n}곳</span></div>
+  {REFRESH_HTML}
 </div></header>
 <main class="wrap">
   {errbox}
@@ -570,6 +643,7 @@ def build_page(now, stations, errs, ok, hist):
 받지 못한 값은 미확인으로 표시하며 추정하지 않습니다. 과거 가격은 이 대시보드를 실행해 받아 쌓은 값만 사용합니다. 최저가·평균은 반경 내 전체 주유소 기준입니다.</div></footer>
 <script type="application/json" id="fuel-data">{data}</script>
 <script>{JS}</script>
+<script>{REFRESH_JS}</script>
 <script src="https://cdn.jsdelivr.net/gh/stanlee7/ztd-charts-html@main/dist/ztd-charts-html.js"></script>
 </body>
 </html>
